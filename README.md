@@ -9,7 +9,8 @@
 
 **Disposable Windows 11 ARM64 sandbox for Apple Silicon Macs** — the Windows
 Sandbox experience, on macOS. Boot a throwaway Windows environment in seconds
-from a prebuilt base image; every change is discarded on exit.
+from a prebuilt base image. Changes to the Windows guest disk are discarded
+on exit; changes to shared Mac folders can persist.
 
 Runtime: **QEMU + Hypervisor.framework (HVF)** for virtualization, with an
 **in-app embedded RDP view** (libfreerdp) for display, input, clipboard,
@@ -119,7 +120,12 @@ Command-line options mirror `.wsb` settings:
 
 ```sh
 MacSandbox my-config.wsb
-MacSandbox --memory 8192 --cpus 4 --folder ~/Downloads:ro --logon "notepad"
+MacSandbox --memory 8192 --cpus 4 --logon "notepad"
+
+Neither the command above nor the [sample `.wsb`](examples/sample.wsb) shares a
+Mac folder. If you configure a share, treat it as writable: macSandbox does not
+enforce `.wsb` `ReadOnly` or the CLI `:ro` suffix. See the
+[configuration support matrix](WSB-SUPPORT.md) for details.
 ```
 
 ## Documentation
