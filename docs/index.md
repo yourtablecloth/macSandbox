@@ -7,8 +7,9 @@ title: macSandbox for Windows
 
 **macSandbox for Windows** brings the Windows Sandbox experience to Apple
 Silicon Macs: boot a throwaway **Windows 11 ARM64** environment in seconds,
-use it like a normal desktop inside the app, and have **every change discarded
-on exit**.
+and use it like a normal desktop inside the app. **Changes to the Windows guest
+disk are discarded on exit.** Shared Mac folders are writable even if configured
+as read-only, and changes to their files can persist after the session ends.
 
 ![macSandbox for Windows — Windows 11 running in the in-app RDP view](images/sandbox-launched.png)
 
@@ -23,7 +24,7 @@ on exit**.
    overlay on **QEMU + Hypervisor.framework**, and connects automatically to an
    **in-app RDP view** (libfreerdp) for crisp HiDPI display, trackpad
    scrolling, pinch-to-zoom, clipboard, shared folders, printing, and audio.
-3. **Close the window** — the overlay is destroyed. Nothing persists.
+3. **Close the window** — the guest disk overlay is discarded. Shared Mac folders are not reset.
 
 ![Unattended baseline build](images/building-baseline.png)
 
@@ -31,7 +32,7 @@ on exit**.
 
 | | |
 |---|---|
-| 🗑 **Disposable** | Fresh Windows every launch; changes never persist |
+| 🗑 **Disposable** | Fresh Windows every launch; guest disk changes are discarded |
 | ⚙️ **`.wsb` compatible** | Reuses the Windows Sandbox configuration schema — memory, CPU, networking, mapped folders, logon command |
 | 📋 **Deep integration** | Two-way text & file clipboard, `\\tsclient` folder auto-mount, CUPS printer redirection, speaker/microphone |
 | 🌐 **Localized** | English · 한국어 · 日本語 · Deutsch · Español · Français, with Korean/Japanese keyboard handling (right Option = 한/영) |
