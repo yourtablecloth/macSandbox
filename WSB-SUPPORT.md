@@ -26,7 +26,7 @@ or are unimplemented. This document lays out **what each `.wsb` field actually d
 | `AudioInput` | Microphone sharing | ✅ Supported | Gates the microphone (audin). Speaker playback (rdpsnd) has no `.wsb` toggle, so it is always on (same as Windows Sandbox) |
 | `PrinterRedirection` | Printer sharing | ✅ Supported | `RedirectPrinters` + rdpdr + CUPS → registers host printers in the guest (PRN1 verified). On `Disable`, not registered |
 | `vGPU` | GPU acceleration (WARP when Disable) | ⚠️ Partial / different meaning | Only switches the **QEMU console (VNC boot monitor) display device** (ramfb↔virtio-gpu-pci). No effect on the user's display (RDP) and no WDDM acceleration (DWM composites in software) |
-| `MappedFolders` | Host folder sharing | ✅ Supported | Exposed via RDP rdpdr drive as `\\tsclient\<leaf>` + auto-mounted (linked) in the guest. The `SandboxFolder` path if specified, otherwise **WDAGUtilityAccount desktop\leaf**. `ReadOnly` not enforced, up to 16 |
+| `MappedFolders` | Host folder sharing | ⚠️ Partial | Exposed via RDP rdpdr drive as `\\tsclient\<leaf>` + auto-mounted (linked) in the guest. The `SandboxFolder` path if specified, otherwise **WDAGUtilityAccount desktop\leaf**. Read/write only; `ReadOnly` is not enforced. Up to 16 shares |
 | `VideoInput` | Webcam sharing | ❌ Unsupported | The RDPECAM channel is disabled in the bundled libfreerdp + no macOS camera backend (see separate analysis) |
 | `ProtectedClient` | RDP AppContainer hardening | ❌ Unsupported | Not parsed. A Hyper-V AppContainer concept, so it cannot be mapped onto QEMU+RDP |
 
@@ -50,6 +50,8 @@ or are unimplemented. This document lays out **what each `.wsb` field actually d
   A macOS permission prompt appears on first microphone use.
 - **PrinterRedirection** — Registers host printers in the guest via the engine's `RedirectPrinters` + rdpdr + the libfreerdp CUPS backend
   (verified: `registered [printer] device PRN1`). On `Disable` (default), not registered.
+### ⚠️ Partial support (known limitation)
+
 - **MappedFolders** — An **RDP-level implementation** (not QEMU 9p/virtfs): the FreeRDP rdpdr drive device
   (`freerdp_client_add_device_channel`) exposes **only the specified folders** in the guest as `\\tsclient\<leaf>` (drive name =
   folder leaf; numbered on collision). No guest driver needed; read+write verified end-to-end. Up to 16.
@@ -57,10 +59,8 @@ or are unimplemented. This document lays out **what each `.wsb` field actually d
     if specified, otherwise the **WDAGUtilityAccount desktop\leaf** (same as Windows Sandbox).
     With developer mode (enabled in the baseline), an `mklink /D` symbolic link (folder-like); on a non-enabled baseline it
     falls back to a `.lnk` shortcut (verified). The symlink requires developer mode because there is no unelevated SeCreateSymbolicLinkPrivilege.
-  - **Limitations**: `ReadOnly` is not enforced because the FreeRDP drive does not support it (shared read/write — impossible without a patched build).
+  - **Limitations**: macSandbox parses `ReadOnly` but does not enforce it. The CLI `:ro` suffix does not enforce it either. Treat configured shares as writable; changes to shared host files can persist after the session closes.
     `RedirectDrives` (hot-plug whole-volume sharing) is not used for security reasons.
-
-### ⚠️ Partial support (known limitation)
 
 - **vGPU** — The original `.wsb` meaning is guest GPU acceleration (WARP software rendering when unused). In MacSandbox the
   user's display is RDP (rdpgfx), so this flag only changes the display device of the **QEMU console (boot monitor)**
@@ -79,7 +79,7 @@ or are unimplemented. This document lays out **what each `.wsb` field actually d
 
 - **Defaults** match the Windows Sandbox standard: networking, clipboard, and audio **on**; webcam and printer **off**.
 - **Value parsing** (3-state): `Enable|true|1|on|yes` → on, `Disable|false|0|off|no` → off,
-  `Default`/unrecognized/unspecified → keep the default. For `ReadOnly`, only `true` is read-only.
+  `Default`/unrecognized/unspecified → keep the default. An XML `ReadOnly` value of `true` is parsed as a request for read-only access but does not prevent writes.
 - **Memory/CPU clamps** always take precedence over the values specified in `.wsb` (host protection).
 - **Credentials**: The user account/password are not set via `.wsb` — it auto-logs on with internal fixed credentials.
 - **Window size/resolution**: Cannot be set via `.wsb` (same as official). MacSandbox resizes dynamically to fit the window.
