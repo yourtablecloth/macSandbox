@@ -7,7 +7,7 @@ permalink: /help/
 # macSandbox for Windows — Help
 
 A disposable **Windows 11 ARM64** sandbox for Apple Silicon Macs. Every session
-runs on a copy‑on‑write overlay and is **discarded when you close it** — like
+uses a copy‑on‑write guest disk overlay that is **discarded when you close it** — like
 Microsoft's Windows Sandbox, but on macOS (QEMU + Hypervisor.framework, with an
 in‑app RDP view).
 
@@ -55,12 +55,14 @@ inside the app.
   layout in Options).
 - **Clipboard** — copy/paste text and files in both directions.
 - **Shared folders** — folders mapped via `.wsb` appear in the sandbox under
-  `\\tsclient` and are auto‑mounted.
+  `\\tsclient` and are auto‑mounted. Treat them as writable: macSandbox does
+  not enforce `.wsb` `ReadOnly` or the CLI `:ro` suffix.
 - **Audio** — sandbox audio plays on your Mac; the microphone can be shared.
 - **Caps Lock** — synchronized with your Mac's state.
 
 **Ending a sandbox:** choose **Sandbox › Stop Sandbox** (⌘.), close the window,
-or quit (⌘Q). All changes in the sandbox are discarded.
+or quit (⌘Q). Changes to the Windows guest disk are discarded. Changes to files
+in shared Mac folders can persist.
 
 ## Options
 
@@ -89,7 +91,8 @@ for a starting point.
 - **Open from the app** — on the *ended* screen, click **Configuration (.wsb)…**.
 - If a file can't be parsed, the app shows the error instead of starting.
 - **Command line** — `MacSandbox my.wsb`, or switches such as
-  `--memory 8192 --cpus 4 --folder ~/Downloads:ro --logon "notepad"`.
+  `--memory 8192 --cpus 4 --logon "notepad"`. The sample `.wsb` and this
+  set of switches do not map any Mac folders.
 
 ## Rebuilding or destroying the baseline
 

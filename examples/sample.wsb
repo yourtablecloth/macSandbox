@@ -1,7 +1,7 @@
 <Configuration>
   <!-- MacSandbox sample configuration (.wsb). A schema compatible with Windows Sandbox.
        Values are Enable | Disable | Default. Unspecified fields follow the Windows Sandbox standard defaults.
-       HostFolder is resolved as a macOS host path (~ expansion supported). -->
+       This example does not share any Mac host folders. -->
 
   <Networking>Enable</Networking>
   <ClipboardRedirection>Enable</ClipboardRedirection>
@@ -13,13 +13,6 @@
   <MemoryInMB>4096</MemoryInMB>
   <!-- CpuCores is a MacSandbox extension field that does not exist in Windows Sandbox -->
   <CpuCores>4</CpuCores>
-
-  <MappedFolders>
-    <MappedFolder>
-      <HostFolder>~/Downloads</HostFolder>
-      <ReadOnly>true</ReadOnly>
-    </MappedFolder>
-  </MappedFolders>
 
   <LogonCommand>
     <Command>cmd /c echo MacSandbox ready</Command>
